@@ -1,0 +1,166 @@
+I need to create a basic app, that has the following input boxes with some pre-defined (pre-set) values:
+- environment name (set as 'ContentSDK')
+- client ID (string) - set as `I4WHpqlfETRfWvmS0fWqrkHDr3YjL3fA`
+- client Secret (string) - set as `tcWD7TfIFFDjqSzAt0oDEchu15zLfTtlMweQdYC1rUcLWDWA_np4npkybjtC795-`
+- site (textbox, string) - set as `{6D238B70-0560-404C-AE4C-68E658B407B1}`
+- language (textbox, string) - set as `en-US`
+- page ID (guid) - set as {F872940A-3679-4B6F-889B-7D60C339B92E}
+- textbox which is yet empty - we'll put the values later into it
+
+
+S3auOtpgStaWF1bmvjPZ5a5ugY0p2mvP
+M-jmvgXZAfgkkrsiEtyve5z8wYLg_rgLuDeJjNjvK-aQLK4REFoQH_CT2BYoehk7
+
+Once the values are a set and Start button is clicked, we will make the set of requests, they should run serverside (not to mess with CORS):
+
+
+1. First it does a request to obtain JWT by this address https://auth.sitecorecloud.io/oauth/token passing the following parameters:
+
+`header` 'Content-Type: application/x-www-form-urlencoded' \   
+`data-urlencode` with a value  'client_id={CLIENT_ID_FROM_THE_INPUT}' \   
+`data-urlencode` with a value 'client_secret={CLIENT_SECRET_FROM_THE_INPUT}' \   
+`data-urlencode` with a value 'grant_type=client_credentials' \   
+`data-urlencode` with a value 'audience=https://api.sitecorecloud.io'
+
+You can rework the request from the valid curl example below:
+  curl -X POST 'https://auth.sitecorecloud.io/oauth/token' \
+  --header 'Content-Type: application/x-www-form-urlencoded' \
+  --data-urlencode 'client_id={YOUR_CLIENT_ID}' \
+  --data-urlencode 'client_secret={YOUR_CLIENT_SECRET}' \
+  --data-urlencode 'grant_type=client_credentials' \
+  --data-urlencode 'audience=https://api.sitecorecloud.io'
+
+In the response, the access_token key contains the JWT:
+  {
+    "access_token": "{YOUR_JWT}",
+    "scope": "xmcloud.cm:admin",
+    "expires_in": 86400,
+    "token_type": "Bearer"
+  }
+
+This JWT must be included in headers as the following header:
+'Authorization: Bearer {RECEIVED_JWT}'
+
+
+
+
+2. Next, it makes another request to retrieve a page, passing the page ID from the input and the JWT obtained from the previous call execution response. From this response we are interested in the value of "finalLayout" property. You must output this value in a large textarea called "Final Layout" underneath the "start "button. 
+
+You can rework the request from the valid curl example below:
+curl -i -X GET \
+  'https://xmapps-api.sitecorecloud.io/api/v1/pages/8f0b81bc-7388-46be-b109-6e73d1114470?site=3875AC96-8ECF-44AE-8E25-851068B373CE&language=en-US&version=2&environmentId={ENVIRONMENT_FROM_TEXTBOX_INPUT}' \
+  -H 'Authorization: Bearer <TOKEN_FROM_FIRST_STEP_HERE>'
+
+Thó result will look as below JSON:
+
+{
+  "url": "/about",
+  "icon": "Applications/32x32/document_heart.png",
+  "versionName": "Black Friday content update",
+  "revision": "f7d29433-001e-4a35-a744-876759dba468",
+  "createdAt": "2025-01-27T10:33:33Z",
+  "updatedAt": "2025-01-27T10:39:02Z",
+  "createdBy": "john.doe@sitecore.com",
+  "updatedBy": "john.doe@sitecore.com",
+  "template": {
+    "id": "2341ef32-42f4-4537-98d8-9ef741008eab",
+    "name": "MainPage",
+    "path": "/sitecore/templates/Standard Template",
+    "baseTemplateIds": [
+      "4cf51e95-ee7e-4ad6-a69f-e4d740b03616",
+      "d9584f11-07d3-4cda-8373-7f97ceedbc09"
+    ],
+    "displayName": "Main Page",
+    "isBranchTemplate": true
+  },
+  "workflow": {
+    "id": "77ac7ce9-803a-42e3-bb05-f79fca73cbce",
+    "displayName": "Page Workflow",
+    "finalState": true,
+    "canEdit": true,
+    "warnings": [
+      {
+        "id": "8f0b81bc-7388-46be-b109-6e73d1114470",
+        "errorCode": "SomeDatasourcesAreLocked",
+        "message": "Some of the page datasources are locked."
+      }
+    ],
+    "icon": "Applications/32x32/document_heart.png",
+    "commands": [
+      {
+        "id": "cf6a557d-0b86-4432-bf47-302a18238e74",
+        "displayName": "Submit",
+        "icon": "office/16x16/submit.png"
+      }
+    ]
+  },
+  "publishing": {
+    "isPublishable": true,
+    "hasPublishableVersion": true,
+    "isAvailableToPublish": true,
+    "validFromDate": "2023-10-01T00:00:00Z",
+    "validToDate": "2023-12-31T23:59:59Z"
+  },
+  "finalLayout": "{\\\"devices\\\":[{\\\"id\\\":\\\"fe5d7fdf-89c0-4d99-9aa3-b5fbd009c9f3\\\",\\\"layoutId\\\":\\\"96e5f4ba-a2cf-4a4c-a4e7-64da88226362\\\",\\\"placeholders\\\":[],\\\"renderings\\\":[{\\\"id\\\":\\\"9c6d53e3-fe57-4638-af7b-6d68304c7a94\\\",\\\"instanceId\\\":\\\"ad5e15fb-896b-4415-8735-5e4d6b1543e1\\\",\\\"placeholderKey\\\":\\\"headless-main\\\",\\\"dataSource\\\":\\\"local:/Data/Text 1\\\",\\\"parameters\\\":{\\\"GridParameters\\\":\\\"{7465D855-992E-4DC2-9855-A03250DFA74B}\\\",\\\"FieldNames\\\":\\\"{940B57D1-13EA-429D-8C7E-2F6C1307B1B1}\\\",\\\"Styles\\\":\\\"\\\",\\\"RenderingIdentifier\\\":\\\"\\\",\\\"CSSStyles\\\":\\\"\\\",\\\"DynamicPlaceholderId\\\":\\\"1\\\"}}]}]}",
+  "sharedLayout": "{\\\"devices\\\":[{\\\"id\\\":\\\"fe5d7fdf-89c0-4d99-9aa3-b5fbd009c9f3\\\",\\\"layoutId\\\":\\\"96e5f4ba-a2cf-4a4c-a4e7-64da88226362\\\",\\\"placeholders\\\":[],\\\"renderings\\\":[]}]}",
+  "layoutEditingKind": "Final",
+  "id": "68900348a3b84eb8ac7df4d179c25727",
+  "name": "Home",
+  "displayName": "Site Home",
+  "language": "en-US",
+  "version": 1,
+  "templateId": "6fe7d6551e3d4c2780105777f06c6c4f",
+  "parentId": "4bc0c81a280b4b13890b7b074b9d68f4",
+  "hasPresentation": true,
+  "hasChildren": true,
+  "isLatestPublishableVersion": true,
+  "permissions": {
+    "canAdmin": false,
+    "canWrite": false,
+    "canCreate": false,
+    "canDelete": false,
+    "canRename": false,
+    "canRead": false,
+    "canPublish": false,
+    "canDuplicate": false,
+    "canWriteLanguage": false
+  },
+  "locking": {
+    "canUnlock": false,
+    "isLocked": false,
+    "lockedBy": "john.smith@skate-park.com",
+    "lockedByCurrentUser": false
+  },
+  "path": "Sitecore/Content/Home/Categories/Products/MyProduct",
+  "route": "/Aboutus"
+}
+
+
+3. Once received, we put this value into a textbox to allow users to modify it. Pay attention to that value is returned being already JSON-screened, you need to normalize it to normal JSON prior to insering into a textbox. Then insert and let used modify. There should be another new button "Save changes" appear show up, clicking which it goes as below:
+
+
+4. Final request takes the the (potentially modified) value of "Final Layout" and calls "save page layout" api, that accept parameters as the below valid curl example demonstrates:
+
+
+curl -i -X POST \
+  'https://xmapps-api.sitecorecloud.io/api/v1/pages/8f0b81bc-7388-46be-b109-6e73d1114470/layout?environmentId={ENVIRONMENT_FROM_TEXTBOX_INPUT}' \
+  -H 'Authorization: Bearer <TOKEN_FROM_THE_FIRST_STEP_HERE>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "layout": {
+      "kind": "Final",
+      "body": "{\"devices\":[{\"id\":\"fe5d7fdf-89c0-4d99-9aa3-b5fbd009c9f3\",\"layoutId\":\"96e5f4ba-a2cf-4a4c-a4e7-64da88226362\",\"placeholders\":[],\"renderings\":[{\"id\":\"9c6d53e3-fe57-4638-af7b-6d68304c7a94\",\"instanceId\":\"ad5e15fb-896b-4415-8735-5e4d6b1543e1\",\"placeholderKey\":\"headless-main\",\"dataSource\":\"local:/Data/Text 1\",\"parameters\":{\"GridParameters\":\"{7465D855-992E-4DC2-9855-A03250DFA74B}\",\"FieldNames\":\"{940B57D1-13EA-429D-8C7E-2F6C1307B1B1}\",\"Styles\":\"\",\"RenderingIdentifier\":\"\",\"CSSStyles\":\"\",\"DynamicPlaceholderId\":\"1\"}}]}]}"
+    },
+    "originalLayout": {
+      "kind": "Final",
+      "body": "{\"devices\":[{\"id\":\"fe5d7fdf-89c0-4d99-9aa3-b5fbd009c9f3\",\"layoutId\":\"96e5f4ba-a2cf-4a4c-a4e7-64da88226362\",\"placeholders\":[],\"renderings\":[{\"id\":\"9c6d53e3-fe57-4638-af7b-6d68304c7a94\",\"instanceId\":\"ad5e15fb-896b-4415-8735-5e4d6b1543e1\",\"placeholderKey\":\"headless-main\",\"dataSource\":\"local:/Data/Text 1\",\"parameters\":{\"GridParameters\":\"{7465D855-992E-4DC2-9855-A03250DFA74B}\",\"FieldNames\":\"{940B57D1-13EA-429D-8C7E-2F6C1307B1B1}\",\"Styles\":\"\",\"RenderingIdentifier\":\"\",\"CSSStyles\":\"\",\"DynamicPlaceholderId\":\"1\"}}]}]}"
+    },
+    "language": "en-US",
+    "site": "my-site",
+    "pageVersion": 2,
+    "revision": "f7d29433-001e-4a35-a744-876759dba468"
+  }'
+
+
+Pay attention that the above request's body contains that modify layout JSON which we put there as the result of a step 2. Make sure you encode/decode JSON from this textbox into a desired format which you can see on the above example with curl command.
+
